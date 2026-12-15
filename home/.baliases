@@ -176,22 +176,6 @@ alias wwww='make start'
 alias 12='ww'
 alias 21='ww'
 alias dd='exit'
-alias sdr='screen -d -r'
-
-alias sx='screen -xRR'
-alias xx='screen -xRR'
-
-alias sr='screen -r'
-
-alias sl='screen -list'
-alias sld='screen -list | grep -i detached'
-
-alias sS='screen -S'
-alias ss='screen -S'
-alias delscr='del /tmp/screens/S-dushoff/*'
-
-alias plainscreen='screen -dm default'
-alias mainscreen='screen -c ~/.escreenrc -dm main; screen -x main'
 
 alias stx='text-aid-too --editor sleepy'
 alias textstart='psterm textdemon; psterm text-aid; textdemon & '
