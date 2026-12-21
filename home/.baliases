@@ -379,7 +379,7 @@ alias arrive='cd ${mainterm} && ((make arrive > arrive.log 2>&1 && sleep 0.5 && 
 alias leavesync='cd ${mainterm} && ((make leave > leave.log 2>&1) || (viewlog leave.log && false))'
 alias leavetest='cd ${mainterm} && ((leavecheck > /dev/null && sinkshow) || (leavetest.pl leave.log > leavetest.log 2>&1 && viewlog leavetest.log))'
 alias doleave='reporthost leaving… && leavesync && leavesync && leavetest' ## stamp before syncing
-alias leave='nocritter; (test -s ~/dictate.txt && gvim ~/dictate.txt) || wmctrl -x -a gvim.gvim || (doleave)'
+alias leave='nocritter; (grep -qs "[^[:space:]]" ~/dictate.txt && gvim ~/dictate.txt) || wmctrl -x -a gvim.gvim || (doleave)'
 
 alias rtoday='vsave; echo "######## " `date +"%Y %b %d (%a)"` >> ${report}' ## unused 2026 Oct 17 (Sat)
 alias reportblank='echo >> ${report}'
