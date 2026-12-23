@@ -16,8 +16,35 @@ def pactl(*args):
 def pjson(*args):
 	return json.loads(pactl("-f", "json", "list", *args) or "[]")
 
+## pactl's JSON turns any string with non-ASCII (e.g., a curly ’ in a
+## Bluetooth name) into "(null)"; the plain-text listing gets them right
+def textnames(what):
+	names, cur = {}, None
+	for line in pactl("list", what).splitlines():
+		line = line.strip()
+		if line.startswith("Name: "):
+			cur = line[6:]
+		elif cur and line.startswith("device.description = "):
+			names[cur] = line.split("=", 1)[1].strip().strip('"')
+	return names
+
+def bad(x):
+	return not x or x == "(null)"
+
+def fixnames(objs, what):
+	if any(bad(o.get("description")) or bad(o["properties"].get("device.description"))
+			for o in objs):
+		names = textnames(what)
+		for o in objs:
+			good = names.get(o["name"], o["name"])
+			if bad(o.get("description")):
+				o["description"] = good
+			if bad(o["properties"].get("device.description")):
+				o["properties"]["device.description"] = good
+	return objs
+
 cur = pactl("get-default-" + kind).strip()
-devs = [d for d in pjson(kind + "s") if not d["name"].endswith(".monitor")]
+devs = [d for d in fixnames(pjson(kind + "s"), kind + "s") if not d["name"].endswith(".monitor")]
 
 entries = []  ## (label, action)
 for d in devs:
@@ -28,14 +55,14 @@ for d in devs:
 		active = d["name"] == cur and (p is None or p["name"] == d["active_port"])
 		label = d["description"]
 		if p is not None and len(d["ports"]) > 1:
-			label += ": " + p["description"]
+			label += ": " + (p["name"] if bad(p["description"]) else p["description"])
 		entries.append(("* " + label if active else "  " + label,
 			("dev", d["name"], p and p["name"])))
 
 ## Cards with an available analog profile that currently give no device of this kind
 have = {d["properties"].get("device.name") for d in devs}
 want = "output:analog-stereo" if kind == "sink" else "input:analog-stereo"
-for c in pjson("cards"):
+for c in fixnames(pjson("cards"), "cards"):
 	if c["name"] in have:
 		continue
 	for prof, info in c["profiles"].items():
