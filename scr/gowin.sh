@@ -19,7 +19,10 @@ echo $ws > ~/make.log
 
 make -C ~/terminal $ws/$2.rwindow.view
 ## Send keys to the primary (left) pane
+## Window can be a name or a number; 0 is the space window
+win="$ws:$2"
 if [ -n "$3" ]; then
-	tmux select-pane -t "$ws:$2.0"
-	tmux send-keys -t "$ws:$2.0" "$3"
+	tmux select-window -t "$win"
+	tmux select-pane -t "$win.0"
+	tmux send-keys -t "$win.0" "$3"
 fi
